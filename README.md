@@ -1,11 +1,11 @@
 # Sentry 惡意請求分析工具
 
-此工具用於從 Sentry Clickhouse 資料庫中提取並分析 failure rate 100% 的惡意請求,協助設定 WAF 規則。
+此工具用於從 Sentry Clickhouse 資料庫中提取並分析 failure rate 100% 的惡意請求，協助設定 WAF 規則。
 
 ## 📋 功能說明
 
 - ✅ 自動從 Clickhouse 查詢 failure rate 100% 的請求
-- ✅ 將結果匯出為 CSV 格式,方便後續處理
+- ✅ 將結果匯出為 CSV 格式，方便後續處理
 - ✅ 自動分析攻擊模式並分類
 - ✅ 產生詳細的 Markdown 分析報告
 - ✅ 提供可直接使用的 WAF 規則建議 (Cloudflare 格式)
@@ -21,15 +21,15 @@ cd /home/debian/service/sentry
 
 ### 產生的檔案
 
-執行後會產生兩個檔案:
+執行後會產生兩個檔案：
 
 1. **`malicious_requests_100_failure.csv`**
    - CSV 格式的完整資料
-   - 包含: HTTP method, 路徑, 請求次數, 錯誤類型, 時間範圍
+   - 包含：HTTP method，路徑，請求次數，錯誤類型，時間範圍
 
 2. **`malicious_requests_analysis.md`**
    - Markdown 格式的分析報告
-   - 包含: 統計圖表, 攻擊模式分類, WAF 規則建議
+   - 包含：統計圖表，攻擊模式分類，WAF 規則建議
 
 ## 📊 輸出範例
 
@@ -44,7 +44,7 @@ GET,/.env,322,0,322,0,0,2024-09-15 06:30:16,2025-10-13 09:31:30
 
 ### 報告內容
 
-報告包含以下章節:
+報告包含以下章節：
 
 - 📊 資料概述
 - 🎯 攻擊模式分類統計
@@ -57,7 +57,7 @@ GET,/.env,322,0,322,0,0,2024-09-15 06:30:16,2025-10-13 09:31:30
 
 ### 自訂輸出檔案名稱
 
-編輯 `export_malicious_requests.sh`,修改以下變數:
+編輯 `export_malicious_requests.sh`，修改以下變數：
 
 ```bash
 OUTPUT_CSV="${SCRIPT_DIR}/malicious_requests_$(date +%Y%m%d).csv"
@@ -66,13 +66,13 @@ OUTPUT_MD="${SCRIPT_DIR}/malicious_requests_analysis_$(date +%Y%m%d).md"
 
 ### 調整查詢條件
 
-如需修改查詢條件 (例如: failure rate >= 90% 而非 100%),編輯 script 中的 SQL 查詢:
+如需修改查詢條件 (例如：failure rate >= 90% 而非 100%)，編輯 script 中的 SQL 查詢：
 
 ```sql
--- 原本: failure rate = 100%
+-- 原本：failure rate = 100%
 HAVING countIf(transaction_status NOT IN (0, 2)) * 100.0 / COUNT(*) = 100
 
--- 改為: failure rate >= 90%
+-- 改為：failure rate >= 90%
 HAVING countIf(transaction_status NOT IN (0, 2)) * 100.0 / COUNT(*) >= 90
 ```
 
@@ -148,7 +148,7 @@ ls -ld /home/debian/service/sentry
 
 ### 問題: 查詢超時
 
-如果資料量過大導致查詢超時,可以:
+如果資料量過大導致查詢超時，可以：
 
 1. 增加查詢超時時間 (在 script 中修改)
 2. 限制查詢時間範圍 (只查詢最近 N 天)
@@ -191,11 +191,11 @@ GROUP BY transaction_status
 Failure Rate = (非 0 和 2 的 status 數量) / 總數量 * 100%
 ```
 
-此工具只匯出 **Failure Rate = 100%** 的請求,代表這些請求從未成功過。
+此工具只匯出 **Failure Rate = 100%** 的請求，代表這些請求從未成功過。
 
 ### 攻擊模式優先級
 
-根據嚴重程度排序:
+根據嚴重程度排序：
 
 1. **目錄遍歷** - 可能導致系統檔案洩漏
 2. **命令注入** - 可能執行任意系統命令
@@ -234,20 +234,6 @@ Failure Rate = (非 0 和 2 的 status 數量) / 總數量 * 100%
 - [Cloudflare WAF 文件](https://developers.cloudflare.com/waf/)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 
-## 📞 支援
-
-如有問題或建議,請:
-
-1. 查看此文件的疑難排解章節
-2. 檢查 Sentry 和 Clickhouse 日誌
-3. 參考相關文件
-
 ## 📄 授權
 
 此專案採用 MIT License - 詳見 [LICENSE](LICENSE) 檔案
-
-Copyright (c) 2025 Jian-Long Huang
-
----
-
-**最後更新**: 2025-10-15
